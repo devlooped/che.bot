@@ -8,7 +8,10 @@ import { Link } from "../router/index.tsx";
 import { runPath } from "../routes.tsx";
 import { errorText } from "../view/errors.ts";
 
-/** A question of the list: its link, status and price; a deleted one, its restore button. */
+/**
+ * A question of the list: its link, status and price (and its cost, for an admin); a deleted one,
+ * its restore button.
+ */
 function Row({
   run,
   onDelete,
@@ -28,6 +31,7 @@ function Row({
         <span className={`my-run-status status-${run.status}`}>{t.myRuns.status[run.status]}</span>
         <span>{t.myRuns.asked(t.date(run.createdAt))}</span>
         {run.amount !== null && <span>{t.myRuns.price(t.money(run.amount, "ARS"))}</span>}
+        {run.costUsd != null && <span>{t.myRuns.cost(t.spend.usd(run.costUsd))}</span>}
       </p>
       <div className="my-run-actions">
         {run.deletedAt === null ? (

@@ -125,6 +125,8 @@ export interface MyRun {
   link: string | null;
   /** When the user deleted it (ISO 8601); null when it is not deleted. */
   deletedAt: string | null;
+  /** For an admin only: what its model calls cost, in USD; null when nothing was recorded. */
+  costUsd?: number | null;
 }
 
 /** The family and effort of a role (an effort of null: the model's own). */

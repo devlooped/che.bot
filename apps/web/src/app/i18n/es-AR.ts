@@ -687,6 +687,7 @@ export const esAR = {
     },
     asked: (date: string) => `Preguntada el ${date}`,
     price: (price: string) => `Precio: ${price}`,
+    cost: (cost: string) => `Costo: ${cost}`,
     remove: "Borrar",
     confirmTitle: "¿Borrar esta pregunta?",
     confirmBody:

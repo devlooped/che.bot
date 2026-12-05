@@ -82,6 +82,18 @@ describe("the runs of a user", () => {
     expect(runs.map((r) => r.id)).toEqual([second.id, first.id]);
     expect(runs.map((r) => r.status)).toEqual(["running", "quoted"]);
     expect(runs[0]).toMatchObject({ class: "complex", amount: 10000 });
+    expect(runs[0]).not.toHaveProperty("costUsd");
+  });
+
+  test("an admin also gets what each of their runs cost", async () => {
+    fakes();
+    const admin = as(user(), ["Admin"]);
+    const { runId: id } = (await (await ask(admin)).json()) as { runId: string };
+    const { runs } = (await (await api("/api/me/runs", { headers: admin })).json()) as {
+      runs: { id: string; costUsd: number | null }[];
+    };
+    // Only the classification so far (FakeClassifier: US$0.001), as /spend counts it.
+    expect(runs).toEqual([expect.objectContaining({ id, costUsd: 0.001 })]);
   });
 });
 

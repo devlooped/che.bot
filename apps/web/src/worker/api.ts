@@ -52,7 +52,7 @@ import { spendMeter } from "./spend-meter.ts";
 //   POST   /api/runs/:id/image        the owner, once it was asked, or an admin: draws the picture
 //                                    again, with today's models
 //   GET    /api/runs/:id/spend        admin: what the run's model calls cost so far
-//   GET    /api/me/runs               signed in
+//   GET    /api/me/runs               signed in; an admin also gets what each run cost
 //   GET|PUT /api/admin/models|prices  admin
 //   POST   /api/pay/hook              the jobs service, with the token of the run as Bearer
 //
@@ -315,7 +315,13 @@ export async function handle(request: Request, env: Env): Promise<Response> {
     if (method !== "GET") return error(405, "Method not allowed.");
     const user = requireUser(identity);
     if (user instanceof Response) return user;
-    return json(200, { runs: await listRuns(env.DB, user.userId) });
+    const runs = await listRuns(env.DB, user.userId);
+    if (!isAdmin(user)) return json(200, { runs });
+    // An admin also sees what each run cost: the total of its spend, kept by its object.
+    const costs = await Promise.all(runs.map((r) => runStub(env, r.id).spend()));
+    return json(200, {
+      runs: runs.map((r, i) => ({ ...r, costUsd: costs[i]?.totalUsd ?? null })),
+    });
   }
 
   if (url.pathname === "/api/admin/models" || url.pathname === "/api/admin/prices") {
