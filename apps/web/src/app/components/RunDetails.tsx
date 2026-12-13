@@ -7,7 +7,7 @@ import { ModelMark, ModelName, WithMarks } from "./ModelMark.tsx";
 /** The sources the answer cites, numbered as the paragraphs cite them, with who found each. */
 export function Sources({ sources }: { sources: readonly Source[] }) {
   return (
-    <Fold title={t.sources.title} open className="sources">
+    <Fold title={t.sources.title} className="sources">
       {sources.length === 0 ? (
         <p className="muted">{t.sources.none}</p>
       ) : (

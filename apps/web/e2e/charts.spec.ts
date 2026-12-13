@@ -97,8 +97,9 @@ test("nothing to ask for: the drafts put charts in the answer, each in its place
   await expect(wages.getByTestId("chart-row")).toHaveCount(3);
   await expect(wages.getByTestId("row-note")).toHaveCount(0);
 
-  // the sources of the rows are listed once with those of the text
-  await expect(page.getByRole("link", { name: /RIPTE/ }).first()).toBeVisible();
+  // the sources of the rows are listed once with those of the text, in their closed section
+  await page.getByRole("heading", { name: t.sources.title }).click();
+  await expect(page.locator(".source-list").getByRole("link", { name: /RIPTE/ })).toBeVisible();
 });
 
 test("a voted layer opens its discussion, and the history moves the charts with the text", async ({

@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from "react";
 import type { RunSpend, SpendPivot, SpendRow } from "../api.ts";
 import { useSession } from "../auth/context.tsx";
 import { t } from "../i18n/index.ts";
+import { Fold } from "./Fold.tsx";
 
 /** How often an open run's spend is read again: calls land one by one, between the events. */
 const POLL_MS = 4_000;
@@ -58,12 +59,17 @@ export function Spend({ runId, running }: { runId: string; running: boolean }) {
   const by = t.spend.pivots[pivot];
 
   return (
-    <details className="spend" data-testid="spend">
-      <summary>
-        {t.spend.title}
-        {spend && ` · ${t.spend.usd(spend.totalUsd)}`}
-        {spend && spend.running > 0 && ` · ${t.spend.running(spend.running)}`}
-      </summary>
+    <Fold
+      title={
+        <>
+          {t.spend.title}
+          {spend && ` · ${t.spend.usd(spend.totalUsd)}`}
+          {spend && spend.running > 0 && ` · ${t.spend.running(spend.running)}`}
+        </>
+      }
+      className="spend"
+      testId="spend"
+    >
       {failed && !spend && <p className="error">{t.spend.failed}</p>}
       {!spend && !failed && <p className="muted">{t.common.loading}</p>}
       {spend && rows.length === 0 && <p className="muted">{t.spend.none}</p>}
@@ -126,6 +132,6 @@ export function Spend({ runId, running }: { runId: string; running: boolean }) {
           <p className="fine">{t.spend.note}</p>
         </>
       )}
-    </details>
+    </Fold>
   );
 }
