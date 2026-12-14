@@ -49,13 +49,24 @@ test("Mis preguntas lists a question; its link opens; deleting asks first, hides
 
   await row.getByRole("button", { name: t.myRuns.remove }).click();
   await dialog.getByRole("button", { name: t.myRuns.confirm }).click();
-  const deleted = page
-    .getByTestId("deleted-runs")
-    .getByTestId("my-run")
-    .filter({ hasText: question });
-  await expect(deleted).toHaveCount(1);
-  await expect(page.getByText(t.myRuns.empty)).toBeVisible();
+  // The deleted question leaves the list until the "Borradas" chip, off at first, shows it again.
+  await expect(row).toHaveCount(0);
+  await expect(page.getByText(t.myRuns.allDeleted)).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: t.myRuns.removed })).toHaveCount(1);
+  const chip = page.getByRole("button", { name: t.myRuns.showDeleted });
+  await expect(chip).toHaveAttribute("aria-pressed", "false");
+  await chip.click();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await expect(row).toContainText(t.myRuns.deleted);
+  await expect(row.getByRole("button", { name: t.myRuns.remove })).toHaveCount(0);
+
+  // It comes back with one click from the list.
+  await row.getByRole("button", { name: t.myRuns.restore }).click();
+  await expect(page.getByRole("status").filter({ hasText: t.myRuns.restored })).toHaveCount(1);
+  await expect(row).not.toContainText(t.myRuns.deleted);
+  await row.getByRole("button", { name: t.myRuns.remove }).click();
+  await dialog.getByRole("button", { name: t.myRuns.confirm }).click();
+  await expect(row.getByRole("button", { name: t.myRuns.restore })).toBeVisible();
 
   // Anyone else is told that its author deleted it; its author still reads it, marked.
   const stranger = await browser.newPage();
@@ -69,7 +80,7 @@ test("Mis preguntas lists a question; its link opens; deleting asks first, hides
   await expect(page.getByTestId("run-deleted")).toHaveCount(0);
   await page.goto("/mis-preguntas");
   await expect(row).toHaveCount(1);
-  await expect(page.getByTestId("deleted-runs")).toHaveCount(0);
+  await expect(row).not.toContainText(t.myRuns.deleted);
 });
 
 test("the home page shows a question asked as a card with its picture, and a quote not", async ({

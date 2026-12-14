@@ -10,7 +10,7 @@ import { errorText } from "../view/errors.ts";
 
 /**
  * A question of the list: its link, status and price (and its cost, for an admin); a deleted one,
- * its restore button.
+ * marked so, with its restore button in the place of its share link and delete button.
  */
 function Row({
   run,
@@ -23,12 +23,13 @@ function Row({
 }) {
   const questionId = `q-${run.id}`;
   return (
-    <li className="my-run" data-testid="my-run">
+    <li className={run.deletedAt === null ? "my-run" : "my-run my-run-deleted"} data-testid="my-run">
       <Link to={runPath(run.id, run.link)} id={questionId} className="my-run-question">
         {run.question}
       </Link>
       <p className="my-run-meta">
         <span className={`my-run-status status-${run.status}`}>{t.myRuns.status[run.status]}</span>
+        {run.deletedAt !== null && <span className="my-run-status status-deleted">{t.myRuns.deleted}</span>}
         <span>{t.myRuns.asked(t.date(run.createdAt))}</span>
         {run.amount !== null && <span>{t.myRuns.price(t.money(run.amount, "ARS"))}</span>}
         {run.costUsd != null && <span>{t.myRuns.cost(t.spend.usd(run.costUsd))}</span>}
@@ -66,7 +67,7 @@ function Row({
 
 /**
  * "Mis preguntas" (step 33): the user's questions, each with its link, and deleting one; the
- * deleted ones after the others, each to restore.
+ * "Borradas" chip, off at first, adds the deleted ones to the list, each to restore in one click.
  */
 export function MyRunsPage() {
   const { ready, user, api, signIn } = useSession();
@@ -77,6 +78,7 @@ export function MyRunsPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [restoreError, setRestoreError] = useState<string | null>(null);
   const [said, setSaid] = useState("");
+  const [showDeleted, setShowDeleted] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
@@ -105,8 +107,8 @@ export function MyRunsPage() {
       mark(run.id, new Date().toISOString());
       opener.current = null;
       setDeleting(null);
-      setSaid(t.myRuns.removed);
-      // The row moved to the deleted ones: the focus goes back to the top of the list.
+      setSaid(showDeleted ? t.myRuns.removedShown : t.myRuns.removed);
+      // The row left the list or lost its delete button: the focus goes back to the top of the list.
       title.current?.focus();
     } catch (e) {
       setDeleteError(errorText(e));
@@ -127,8 +129,8 @@ export function MyRunsPage() {
     }
   }
 
-  const active = runs?.filter((r) => r.deletedAt === null) ?? [];
-  const deleted = runs?.filter((r) => r.deletedAt !== null) ?? [];
+  const all = runs ?? [];
+  const shown = showDeleted ? all : all.filter((r) => r.deletedAt === null);
   const row = (run: MyRun) => (
     <Row
       key={run.id}
@@ -172,29 +174,31 @@ export function MyRunsPage() {
               {restoreError}
             </p>
           )}
-          {active.length === 0 ? (
+          {all.length > 0 && (
+            <>
+              <p className="muted my-runs-lede">{t.myRuns.lede}</p>
+              <div className="my-runs-filters">
+                <button
+                  type="button"
+                  className="filter-chip"
+                  aria-pressed={showDeleted}
+                  onClick={() => setShowDeleted((on) => !on)}
+                >
+                  {t.myRuns.showDeleted}
+                </button>
+                {showDeleted && <p className="muted">{t.myRuns.deletedLede}</p>}
+              </div>
+            </>
+          )}
+          {shown.length === 0 ? (
             <section className="empty">
-              <p>{t.myRuns.empty}</p>
+              <p>{all.length === 0 ? t.myRuns.empty : t.myRuns.allDeleted}</p>
               <Link to="/new" className="button button-primary">
                 {t.myRuns.askFirst}
               </Link>
             </section>
           ) : (
-            <>
-              <p className="muted my-runs-lede">{t.myRuns.lede}</p>
-              <ul className="my-run-list">{active.map(row)}</ul>
-            </>
-          )}
-          {deleted.length > 0 && (
-            <section className="my-runs-deleted" aria-labelledby="deleted-title">
-              <h2 id="deleted-title" className="section-title">
-                {t.myRuns.deletedTitle}
-              </h2>
-              <p className="muted my-runs-lede">{t.myRuns.deletedLede}</p>
-              <ul className="my-run-list" data-testid="deleted-runs">
-                {deleted.map(row)}
-              </ul>
-            </section>
+            <ul className="my-run-list">{shown.map(row)}</ul>
           )}
         </>
       )}
