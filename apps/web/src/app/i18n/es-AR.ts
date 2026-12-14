@@ -267,6 +267,8 @@ export const esAR = {
 
   dissent: {
     title: "Sin acuerdo",
+    /** The fold under a paragraph that holds every proposal left without agreement. */
+    group: (n: number) => (n > 1 ? `Disidencia (${n})` : "Disidencia"),
     note: (author: string, action: string) => `${author} propone ${action}`,
     actions: {
       replace: "cambiar este párrafo por:",

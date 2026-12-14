@@ -1611,6 +1611,47 @@ a.button {
   margin-top: 0.75rem;
 }
 
+/* The fold of a paragraph's dissent: a small title with a chevron, closed by default. */
+.dissent-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: fit-content;
+  min-height: 2.75rem; /* a target a finger can take */
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+  cursor: pointer;
+  list-style: none;
+}
+
+.dissent-summary::-webkit-details-marker {
+  display: none;
+}
+
+.dissent-summary::before {
+  content: "";
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.dissent-notes[open] > .dissent-summary::before {
+  transform: rotate(45deg);
+}
+
+.dissent-summary:hover {
+  color: var(--ink);
+}
+
+details.dissent-notes {
+  margin-top: 0.25rem;
+}
+
 .dissent {
   max-width: 34rem;
   padding: 0.15rem 0 0.15rem 0.8rem;

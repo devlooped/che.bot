@@ -9,15 +9,16 @@ import { Support, Votes, WithMarks } from "./ModelMark.tsx";
 /** How long a new text stays highlighted (the CSS animation of .para-new is shorter). */
 const HIGHLIGHT_MS = 1_500;
 
+/** The proposals left without agreement on a paragraph, under one fold closed by default. */
 function Dissent({ paragraph }: { paragraph: ParagraphView }) {
   if (paragraph.dissent.length === 0) return null;
   return (
-    <div className="dissent-notes">
+    <details className="dissent-notes" data-testid="dissent-group">
+      <summary className="dissent-summary">{t.dissent.group(paragraph.dissent.length)}</summary>
       {paragraph.dissent.map((d) => {
         const silent = MODELS.filter((m) => !d.holders.includes(m) && !d.keep.includes(m));
         return (
           <aside key={d.suggestion} className={`dissent ink-${d.author}`} data-testid="dissent">
-            <p className="dissent-title">{t.dissent.title}</p>
             <p>
               <WithMarks text={t.dissent.note(t.models[d.author], t.dissent.actions[d.op])} />
               {d.op !== "delete" && d.text && <q className="dissent-text">{d.text}</q>}
@@ -33,7 +34,7 @@ function Dissent({ paragraph }: { paragraph: ParagraphView }) {
           </aside>
         );
       })}
-    </div>
+    </details>
   );
 }
 
