@@ -701,7 +701,8 @@ export const esAR = {
     removedShown: "Borraste la pregunta.",
     showDeleted: "Borradas",
     deleted: "Borrada",
-    deletedLede: "Las borradas solo las ves vos. Al recuperar una, su link vuelve a funcionar para todos.",
+    deletedLede:
+      "Las borradas solo las ves vos. Al recuperar una, su link vuelve a funcionar para todos.",
     restore: "Recuperar",
     restored: "Recuperaste la pregunta.",
   },

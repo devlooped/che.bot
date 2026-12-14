@@ -23,13 +23,18 @@ function Row({
 }) {
   const questionId = `q-${run.id}`;
   return (
-    <li className={run.deletedAt === null ? "my-run" : "my-run my-run-deleted"} data-testid="my-run">
+    <li
+      className={run.deletedAt === null ? "my-run" : "my-run my-run-deleted"}
+      data-testid="my-run"
+    >
       <Link to={runPath(run.id, run.link)} id={questionId} className="my-run-question">
         {run.question}
       </Link>
       <p className="my-run-meta">
         <span className={`my-run-status status-${run.status}`}>{t.myRuns.status[run.status]}</span>
-        {run.deletedAt !== null && <span className="my-run-status status-deleted">{t.myRuns.deleted}</span>}
+        {run.deletedAt !== null && (
+          <span className="my-run-status status-deleted">{t.myRuns.deleted}</span>
+        )}
         <span>{t.myRuns.asked(t.date(run.createdAt))}</span>
         {run.amount !== null && <span>{t.myRuns.price(t.money(run.amount, "ARS"))}</span>}
         {run.costUsd != null && <span>{t.myRuns.cost(t.spend.usd(run.costUsd))}</span>}
